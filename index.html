@@ -316,14 +316,15 @@ function esc(s) {
 function render() {
   feedEl.innerHTML = '';
   let filtered;
+  const isTop = p => (p.intent || 0) >= 2 || p.top_commentary === true || p.watched === true;
   if (activeView === 'top') {
-    filtered = posts.filter(p => (p.intent || 0) >= 2);
-    filtered.sort((a, b) => (b.intent || 0) - (a.intent || 0) || (b.eng_total || 0) - (a.eng_total || 0) || (b.fol || 0) - (a.fol || 0));
+    filtered = posts.filter(isTop);
     if (activeLang) filtered = filtered.filter(p => p.lang === activeLang);
+    filtered.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
   } else {
     filtered = posts.filter(p => !activeLang || p.lang === activeLang);
   }
-  const topCount = posts.filter(p => (p.intent || 0) >= 2).length;
+  const topCount = posts.filter(isTop).length;
   const topTab = langBar.querySelector('[data-view="top"]');
   const allTab = langBar.querySelector('[data-view="all"]');
   if (topTab) topTab.childNodes[0].textContent = 'Top (' + topCount + ')';
@@ -336,7 +337,7 @@ function render() {
   if (activeView === 'top') {
     const note = document.createElement('div');
     note.className = 'view-note';
-    note.textContent = 'Showing people asking for a privacy solution or asking a real privacy question, sorted by intent then engagement.';
+    note.textContent = 'Showing privacy questions and solution-seekers, big-account privacy commentary, and watched accounts, sorted newest first.';
     frag.appendChild(note);
   }
   filtered.forEach((p, i) => frag.appendChild(renderCard(p, posts.indexOf(p))));
