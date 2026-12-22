@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Privacy on X</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Dark-mode feed of crypto privacy tweets from X, filtered by language tabs with notification badges. Posts tagged by type with color-coded labels. Sorted newest first.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Palette: dark charcoal base, cool slate cards, muted language tabs, soft tag colors */
+:root {
+  --bg: #0e0f11;
+  --surface: #18191d;
+  --surface-hover: #1f2126;
+  --border: #2a2c32;
+  --text: #e4e5ea;
+  --text-muted: #8b8d96;
+  --text-dim: #5c5e66;
+  --accent: #6e9fff;
+  --translated: #93c5fd;
+  --tab-active: #e4e5ea;
+  --tab-inactive: #5c5e66;
+  --notify: #ef4444;
+  --tag-complaint: #f87171;
+  --tag-complaint-bg: rgba(248,113,113,0.1);
+  --tag-question: #60a5fa;
+  --tag-question-bg: rgba(96,165,250,0.1);
+  --tag-comparison: #a78bfa;
+  --tag-comparison-bg: rgba(167,139,250,0.1);
+  --tag-competitor: #fbbf24;
+  --tag-competitor-bg: rgba(251,191,36,0.1);
+  color-scheme: dark;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+.shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: 20px 0 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.updated {
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.lang-bar {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.lang-bar::-webkit-scrollbar { display: none; }
+
+.lang-tab {
+  position: relative;
+  padding: 8px 14px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tab-inactive);
+  background: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s;
+  font-family: inherit;
+}
+.lang-tab:hover { color: var(--text-muted); }
+.lang-tab.active {
+  color: var(--tab-active);
+  box-shadow: inset 0 -2px 0 var(--tab-active);
+}
+
+.lang-tab .badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  background: var(--notify);
+  border-radius: 50%;
+  display: none;
+}
+.lang-tab .badge.show { display: block; }
+
+.feed {
+  padding: 12px 0 40px;
+}
+
+.card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+.card:hover {
+  background: var(--surface-hover);
+  border-color: #3a3c44;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.handle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.tags-area {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: lowercase;
+}
+.tag-complaint { color: var(--tag-complaint); background: var(--tag-complaint-bg); }
+.tag-question { color: var(--tag-question); background: var(--tag-question-bg); }
+.tag-comparison { color: var(--tag-comparison); background: var(--tag-comparison-bg); }
+.tag-competitor { color: var(--tag-competitor); background: var(--tag-competitor-bg); }
+
+.body-text {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.translation {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--translated);
+  white-space: pre-wrap;
+}
+
+.lang-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #111;
+  background: #fbbf24;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+.lang-label:hover { background: #f59e0b; }
+
+.engagement {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  align-self: center;
+  margin: 0 6px;
+  flex-shrink: 0;
+}
+
+.card.high-intent { border-left: 3px solid #d99a00; }
+
+.view-note {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="title-row">
+    <h1>Privacy on X</h1>
+    <span class="updated" id="updatedAt">Loading...</span>
+  </div>
+  <nav class="lang-bar" id="langBar">
+    <button class="lang-tab view-tab active" data-view="top">Top<span class="badge"></span></button>
+    <button class="lang-tab view-tab" data-view="all">All<span class="badge"></span></button>
+    <span class="tab-divider"></span>
+    <button class="lang-tab" data-lang="en">English<span class="badge"></span></button>
+    <button class="lang-tab" data-lang="zh">Chinese<span class="badge"></span></button>
+    <button class="lang-tab" data-lang="ja">Japanese<span class="badge"></span></button>
+    <button class="lang-tab" data-lang="ko">Korean<span class="badge"></span></button>
+    <button class="lang-tab" data-lang="ru">Russian<span class="badge"></span></button>
+    <button class="lang-tab" data-lang="tr">Turkish<span class="badge"></span></button>
+  </nav>
+</header>
+<div class="feed" id="feed"></div>
+</div>
+
+<script>
+let posts = [];
+const feedEl = document.getElementById('feed');
+const langBar = document.getElementById('langBar');
+const updatedEl = document.getElementById('updatedAt');
+let activeLang = '';
+let activeView = 'top';
+let seenUrls = new Set();
+
+function engStr(e) {
+  if (!e) return '\u{1F4AC} 0  ·  ♥ 0';
+  const parts = [];
+  if (e.c) parts.push('\u{1F4AC} ' + e.c);
+  if (e.rt) parts.push('\u{1F501} ' + e.rt);
+  if (e.fav) parts.push('♥ ' + e.fav);
+  return parts.join('  ·  ') || '\u{1F4AC} 0  ·  ♥ 0';
+}
+
+function tagClass(tag) {
+  return 'tag tag-' + tag;
+}
+
+function renderCard(p, idx) {
+  const a = document.createElement('a');
+  a.className = 'card' + (p.intent >= 3 ? ' high-intent' : '');
+  a.href = p.url;
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.dataset.lang = p.lang;
+
+  const isEn = p.lang === 'en';
+  let html = '<div class="card-top">';
+  html += '<span class="handle">' + esc(p.handle) + '</span>';
+  html += '<span class="meta">' + esc(p.followers) + ' followers · ' + esc(p.date) + '</span>';
+  html += '<span class="tags-area"><span class="' + tagClass(p.tag) + '">' + esc(p.tag) + '</span></span>';
+  html += '</div>';
+  if (!isEn && p.tr) {
+    html += '<span class="lang-label" data-idx="' + idx + '">Translated from ' + esc(p.langLabel) + '</span>';
+    html += '<div class="body-text-wrap">';
+    html += '<div class="translation">' + esc(p.tr) + '</div>';
+    html += '<div class="body-text" style="display:none">' + esc(p.text) + '</div>';
+    html += '</div>';
+  } else {
+    html += '<div class="body-text">' + esc(p.text) + '</div>';
+  }
+  html += '<div class="engagement">' + engStr(p.eng) + '</div>';
+
+  a.innerHTML = html;
+  return a;
+}
+
+function esc(s) {
+  if (!s) return '';
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function render() {
+  feedEl.innerHTML = '';
+  let filtered;
+  if (activeView === 'top') {
+    filtered = posts.filter(p => (p.intent || 0) >= 2);
+    filtered.sort((a, b) => (b.intent || 0) - (a.intent || 0) || (b.eng_total || 0) - (a.eng_total || 0) || (b.fol || 0) - (a.fol || 0));
+    if (activeLang) filtered = filtered.filter(p => p.lang === activeLang);
+  } else {
+    filtered = posts.filter(p => !activeLang || p.lang === activeLang);
+  }
+  const topCount = posts.filter(p => (p.intent || 0) >= 2).length;
+  const topTab = langBar.querySelector('[data-view="top"]');
+  const allTab = langBar.querySelector('[data-view="all"]');
+  if (topTab) topTab.childNodes[0].textContent = 'Top (' + topCount + ')';
+  if (allTab) allTab.childNodes[0].textContent = 'All (' + posts.length + ')';
+  if (filtered.length === 0) {
+    feedEl.innerHTML = '<div class="empty">No posts' + (activeView === 'top' ? ' with high intent' : '') + ' for this filter.</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  if (activeView === 'top') {
+    const note = document.createElement('div');
+    note.className = 'view-note';
+    note.textContent = 'Showing people asking for a privacy solution or asking a real privacy question, sorted by intent then engagement.';
+    frag.appendChild(note);
+  }
+  filtered.forEach((p, i) => frag.appendChild(renderCard(p, posts.indexOf(p))));
+  feedEl.appendChild(frag);
+}
+
+function updateLangTabs() {
+  const langs = new Set(posts.map(p => p.lang));
+  const langNames = {en:'English',zh:'Chinese',ja:'Japanese',ko:'Korean',ru:'Russian',tr:'Turkish',fr:'French',es:'Spanish',de:'German',pt:'Portuguese',ar:'Arabic'};
+  const existing = new Set();
+  langBar.querySelectorAll('.lang-tab').forEach(t => { if (t.dataset.lang) existing.add(t.dataset.lang); });
+  langs.forEach(l => {
+    if (!existing.has(l)) {
+      const btn = document.createElement('button');
+      btn.className = 'lang-tab';
+      btn.dataset.lang = l;
+      btn.innerHTML = (langNames[l] || l) + '<span class="badge"></span>';
+      langBar.appendChild(btn);
+    }
+  });
+}
+
+langBar.addEventListener('click', e => {
+  const tab = e.target.closest('.lang-tab');
+  if (!tab) return;
+  if (tab.dataset.view) {
+    langBar.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeView = tab.dataset.view;
+    if (activeView === 'top') {
+      langBar.querySelectorAll('.lang-tab:not(.view-tab)').forEach(t => t.classList.remove('active'));
+      activeLang = '';
+    }
+  } else if (tab.dataset.lang !== undefined) {
+    if (activeView === 'top') {
+      langBar.querySelector('[data-view="all"]').classList.add('active');
+      langBar.querySelector('[data-view="top"]').classList.remove('active');
+      activeView = 'all';
+    }
+    if (tab.classList.contains('active')) {
+      tab.classList.remove('active');
+      activeLang = '';
+    } else {
+      langBar.querySelectorAll('.lang-tab:not(.view-tab)').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeLang = tab.dataset.lang;
+    }
+  }
+  const badge = tab.querySelector('.badge');
+  if (badge) badge.classList.remove('show');
+  render();
+});
+
+feedEl.addEventListener('click', e => {
+  const label = e.target.closest('.lang-label');
+  if (!label) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const wrap = label.closest('.card').querySelector('.body-text-wrap');
+  if (!wrap) return;
+  const tr = wrap.querySelector('.translation');
+  const orig = wrap.querySelector('.body-text');
+  const showing = tr.style.display !== 'none';
+  tr.style.display = showing ? 'none' : '';
+  orig.style.display = showing ? '' : 'none';
+  const idx = parseInt(label.dataset.idx);
+  const p = posts[idx];
+  label.textContent = showing ? 'Show translation' : 'Translated from ' + p.langLabel;
+});
+
+async function loadPosts() {
+  try {
+    const res = await fetch('posts.json');
+    const data = await res.json();
+    if (data.error) {
+      feedEl.innerHTML = '<div class="empty">' + esc(data.error) + '</div>';
+      return;
+    }
+    const newUrls = data.posts.filter(p => !seenUrls.has(p.url));
+    if (newUrls.length > 0 && seenUrls.size > 0) {
+      const newLangs = new Set(newUrls.map(p => p.lang));
+      langBar.querySelectorAll('.lang-tab').forEach(tab => {
+        if (tab.dataset.lang === '') {
+          tab.querySelector('.badge').classList.add('show');
+        } else if (newLangs.has(tab.dataset.lang) && !tab.classList.contains('active')) {
+          tab.querySelector('.badge').classList.add('show');
+        }
+      });
+    }
+    posts = data.posts.sort((a, b) => (b.time || '').localeCompare(a.time || ''));
+    seenUrls = new Set(posts.map(p => p.url));
+    if (data.updated) updatedEl.textContent = 'Updated ' + data.updated;
+    updateLangTabs();
+    render();
+  } catch (e) {
+    feedEl.innerHTML = '<div class="empty">Could not load posts. Is the server running?</div>';
+  }
+}
+
+loadPosts();
+</script>
+</body>
+</html>
