@@ -30,6 +30,10 @@
   --tag-competitor-bg: rgba(251,191,36,0.1);
   --tag-privacy_debate: #34d399;
   --tag-privacy_debate-bg: rgba(52,211,153,0.1);
+  --tag-organic: #2dd4bf;
+  --tag-organic-bg: rgba(45,212,191,0.12);
+  --tag-news: #38bdf8;
+  --tag-news-bg: rgba(56,189,248,0.1);
   color-scheme: dark;
 }
 
@@ -268,6 +272,8 @@ h1 {
 .tag-comparison { color: var(--tag-comparison); background: var(--tag-comparison-bg); }
 .tag-competitor { color: var(--tag-competitor); background: var(--tag-competitor-bg); }
 .tag-privacy_debate { color: var(--tag-privacy_debate); background: var(--tag-privacy_debate-bg); }
+.tag-organic { color: var(--tag-organic); background: var(--tag-organic-bg); }
+.tag-news { color: var(--tag-news); background: var(--tag-news-bg); }
 
 .body-text {
   margin: 8px 0 4px;
@@ -372,8 +378,8 @@ let activeView = 'top';
 let seenUrls = new Set();
 let activeTags = new Set();
 const defaultOffTags = new Set(['competitor']);
-const allTags = ['complaint', 'question', 'comparison', 'privacy_debate', 'competitor'];
-const tagLabels = {complaint:'Complaint', question:'Question', comparison:'Comparison', privacy_debate:'Privacy Debate', competitor:'Competitor'};
+const allTags = ['complaint', 'question', 'comparison', 'organic', 'privacy_debate', 'news', 'competitor'];
+const tagLabels = {complaint:'Complaint', question:'Question', comparison:'Comparison', organic:'Organic', privacy_debate:'Privacy Debate', news:'News', competitor:'Competitor'};
 
 function initTagFilters() {
   tagFiltersEl.innerHTML = '';
